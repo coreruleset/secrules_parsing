@@ -482,6 +482,31 @@ def test_action_setvar_delete() -> None:
     assert matches == 1
 
 
+@pytest.mark.parametrize("action", ["setvar", "setenv"])
+@pytest.mark.parametrize("value", [
+    "x [y] z", "x [y", "x ]y", "x (y) z", "x (y", "[y]", "a,b;c*d^e$f?g!h@i",
+    "+%{tx.score} [x]", r"it\'s", r'say \"hi\"',
+])
+def test_action_quoted_value_with_special_characters(action: str, value: str) -> None:
+    """Test that a quoted setvar/setenv value accepts any character up to the closing quote"""
+    rule_text = f"""
+    SecAction "id:1,phase:1,pass,{action}:'tx.a={value}',nolog"
+    """
+    parsed_rule = parser.process_from_str(rule_text)
+    actions = parsed_rule.rules[0].actions
+    assert actions[3].macro == value
+    assert actions[4].nolog
+
+
+@pytest.mark.parametrize("action", [
+    "setvar:'tx.a=x", "setvar:tx.a=x'", "setvar:'tx.a=x'y'", """setvar:'tx.a=x"y'""",
+])
+def test_action_quoted_value_unbalanced_quotes(action: str) -> None:
+    """Test that unbalanced or unescaped quotes in setvar are rejected"""
+    result = parser.process_from_str(f'SecAction "id:1,phase:1,{action},pass"')
+    assert isinstance(result, dict)
+
+
 def test_action_expirevar() -> None:
     """Test expirevar action"""
     rule_text = """

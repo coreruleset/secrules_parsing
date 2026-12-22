@@ -128,8 +128,8 @@ Action:
     "rev:" "'"? rev=INT "'"? | 'sanitiseArg:' sanitizearg=ParameterName | sanitizematched ?= 'sanitiseMatched' |
     'sanitiseMatchedBytes:' sanitizematchedbytes=INT | 'sanitiseRequestHeader:' sanitizerequestheader=STRING |
     'sanitiseResponseHeader:' sanitizeresponseheader=STRING | 'severity:' severity=Severity |
-    'setuid:' setuid=STRING | 'setrsc:' setrsc=STRING | 'setsid:' setsid=STRING | 'setenv:' ("'" '!'? varname=VariableName '='? macro=QuotedValue? "'" | '!'? varname=VariableName '='? macro=Macro?) |
-    'setvar:' ("'" '!'? varname=VariableName '='? macro=QuotedValue? "'" | '!'? varname=VariableName '='? macro=Macro?) | 'skip:' skip=INT |
+    'setuid:' setuid=STRING | 'setrsc:' setrsc=STRING | 'setsid:' setsid=STRING | 'setenv:' ("'" '!'? varname=VariableName (/=(?=[+-])/ macro=OperationMacro &"'" | macro=QuotedValue | '=')? "'" | '!'? varname=VariableName '='? macro=Macro?) |
+    'setvar:' ("'" '!'? varname=VariableName (/=(?=[+-])/ macro=OperationMacro &"'" | macro=QuotedValue | '=')? "'" | '!'? varname=VariableName '='? macro=Macro?) | 'skip:' skip=INT |
     'skipAfter:' skipafter=SkipTag | 'status:' status=INT | 't:' transformations*=Transformation[','] |
     "tag:'" tag=Tag "'" | "ver:'" ver=Tag "'" | 'xmlns:' xmlns=STRING;
 
@@ -209,8 +209,9 @@ ExtendedMacroWithComma: /[A-Za-z0-9S\-\_\.\:\ \/\%\{\}\|\+=#?,\<\>]+/;
 OperationMacro: ('+' | '-') var=MacroVar;
 
 // Value of a single quoted setvar/setenv: anything up to the closing quote. A '"' must be escaped
-// too, as it would otherwise close the action list.
-QuotedValue: OperationMacro &"'" | /(\\[\s\S]|[^'"\\])+/;
+// too, as it would otherwise close the action list. The '=' is part of the match (and removed by an
+// object processor), as leading spaces and line continuations would otherwise be skipped.
+QuotedValue: /=(\\[\s\S]|[^'"\\])+|(\\[\s\S]|[^'"\\=])(\\[\s\S]|[^'"\\])*/;
 
 MacroVar: '%{'? /[a-zA-Z0-9-\_\.]+/ '}'?;
 

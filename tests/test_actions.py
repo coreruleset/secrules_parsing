@@ -486,6 +486,7 @@ def test_action_setvar_delete() -> None:
 @pytest.mark.parametrize("value", [
     "x [y] z", "x [y", "x ]y", "x (y) z", "x (y", "[y]", "a,b;c*d^e$f?g!h@i",
     "+%{tx.score} [x]", r"it\'s", r'say \"hi\"',
+    "  x", "  +5", "\\\n[y]", "\\\n    [y]", " \\\n x", "\\\n#x", "=x",
 ])
 def test_action_quoted_value_with_special_characters(action: str, value: str) -> None:
     """Test that a quoted setvar/setenv value accepts any character up to the closing quote"""

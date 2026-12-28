@@ -25,7 +25,7 @@ def process_rules(files, verbose=False, debug=False):
     template = get_model()
     modsec_mm = metamodel_from_file(template, memoization=True, debug=debug)
     # Register test processor
-    modsec_mm.register_obj_processors({"SecRule": secrule_id_processor})
+    modsec_mm.register_obj_processors(OBJ_PROCESSORS)
     # Make sure we don't have an empty list of files
     if files == []:
         return models
@@ -49,6 +49,17 @@ def process_rules(files, verbose=False, debug=False):
 def secrule_id_processor(rule):
     """Processor for each rule, if needed"""
     pass
+
+
+def quoted_value_processor(value):
+    """Removes the '=' matched along with a quoted setvar/setenv value"""
+    return value.removeprefix("=")
+
+
+OBJ_PROCESSORS = {
+    "SecRule": secrule_id_processor,
+    "QuotedValue": quoted_value_processor,
+}
 
 
 def get_rule_id(rule):
@@ -101,7 +112,7 @@ def process_from_str(str, verbose=False, debug=False):
     template = get_model()
     modsec_mm = metamodel_from_file(template, memoization=True, debug=debug)
     # Register test processor
-    modsec_mm.register_obj_processors({"SecRule": secrule_id_processor})
+    modsec_mm.register_obj_processors(OBJ_PROCESSORS)
     # Make sure we don't have an empty list of files
     try:
         model = modsec_mm.model_from_str(str)
